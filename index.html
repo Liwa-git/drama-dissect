@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拆剧台 · 电视剧拆解与解说稿生成器</title>
+<meta name="description" content="把一集电视剧拆成可直接开录的解说脚本：6 种风格、情绪曲线、时间码分节、标题与钩子。">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo">拆</div>
+    <h1>拆剧台<small>Drama Dissector</small></h1>
+  </div>
+  <div class="tagline">
+    把一集剧拆成<b>可开拍的分镜脚本</b><br>
+    6 种解说风格 · 自动分段 · 情绪曲线 · 时间轴
+  </div>
+</header>
+
+<main>
+  <!-- ============ 左侧：输入 ============ -->
+  <aside class="panel aside">
+    <div class="block">
+      <div class="lbl">剧情素材来源</div>
+      <div class="seg" id="modeSeg">
+        <button data-mode="paste" class="on">粘贴剧情</button>
+        <button data-mode="title">只给剧名</button>
+      </div>
+      <div class="sub-note" id="modeNote">把剧情梗概、分集简介、台词或字幕粘进来，工具负责拆结构、出手稿。</div>
+    </div>
+
+    <div class="block">
+      <div class="row">
+        <div>
+          <div class="lbl">剧名</div>
+          <input type="text" id="dramaName" placeholder="例：暗涌">
+        </div>
+        <div>
+          <div class="lbl">集数 / 标题</div>
+          <input type="text" id="epName" placeholder="例：第7集">
+        </div>
+      </div>
+    </div>
+
+    <div class="block" id="textBlock">
+      <div class="lbl">剧情文本 <span class="hint" id="charCount">0 字</span></div>
+      <textarea id="srcText" placeholder="粘贴分集剧情、剧情梗概、字幕或你自己写的剧情笔记……
+
+建议 400 字以上，分段越清楚，拆出来的节奏越准。"></textarea>
+      <div class="flexrow" style="margin-top:8px">
+        <button class="btn-mini" id="loadDemo">载入示例剧本</button>
+        <button class="btn-mini" id="clearAll">清空</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="lbl">解说风格 <span class="hint">可多选，一次出多版</span></div>
+      <div class="chips" id="styleChips"></div>
+    </div>
+
+    <div class="block">
+      <div class="row3">
+        <div>
+          <div class="lbl">成片时长</div>
+          <input type="number" id="duration" value="5" min="1" max="90" step="1">
+        </div>
+        <div>
+          <div class="lbl">语速 字/分</div>
+          <input type="number" id="wpm" value="320" min="180" max="480" step="10">
+        </div>
+        <div>
+          <div class="lbl">分段数</div>
+          <input type="number" id="beats" value="0" min="0" max="16" step="1" placeholder="自动">
+        </div>
+      </div>
+      <div class="sub-note">时长单位分钟；分段数填 0 = 按文本长度自动判断。语速影响时间轴推算。</div>
+    </div>
+
+    <div class="block">
+      <button class="btn btn-main" id="genBtn">开 始 拆 解</button>
+      <div class="flexrow" style="margin-top:9px">
+        <button class="btn btn-ghost" id="apiToggle">接入大模型（可选）</button>
+      </div>
+      <div class="drawer" id="apiDrawer">
+        <div style="padding-top:12px">
+          <div class="lbl">接口地址 <span class="hint">OpenAI 兼容</span></div>
+          <input type="text" id="apiBase" placeholder="https://api.deepseek.com/v1">
+          <div class="lbl" style="margin-top:10px">模型名</div>
+          <input type="text" id="apiModel" placeholder="deepseek-chat">
+          <div class="lbl" style="margin-top:10px">API Key</div>
+          <input type="password" id="apiKey" placeholder="sk-...">
+          <div class="sub-note">
+            Key 只存在本机浏览器（localStorage），不会上传到任何服务器。
+            接上大模型后，「只给剧名」模式会自动检索常识并生成完整文本稿；不接也能用，走本地拆解引擎。
+          </div>
+          <div class="flexrow" style="margin-top:10px">
+            <button class="btn-mini" id="apiSave">保存设置</button>
+            <button class="btn-mini" id="apiClear">清除 Key</button>
+          </div>
+          <div class="sub-note" id="apiState"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 右侧：输出 ============ -->
+  <section class="out" id="out">
+    <div class="empty">
+      <div class="big">先给一段剧情，剩下交给我</div>
+      <p>
+        左栏粘贴剧情 → 选 1~6 种风格 → 点「开始拆解」<br>
+        会得到：<span class="k">情绪曲线</span> · <span class="k">四类关键点</span> · <span class="k">带时间码的分节解说</span><br>
+        每一版都含标题备选、开场钩子、分节正文、结尾引导、话题标签
+      </p>
+    </div>
+  </section>
+</main>
+
+<div class="footer">
+  <b>拆剧台</b> · 纯前端单页，不上传任何文本 · 本地拆解引擎 + 可选大模型增强<br>
+  拆解逻辑：句群分段 → 情绪词加权 → 转折/悬念/冲突定位 → 按风格重塑语序与节奏 → 按成片时长回填时间码
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
