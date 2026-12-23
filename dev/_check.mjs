@@ -22,6 +22,7 @@ else console.log("✔ 所有 DOM id 引用都有对应元素（" + refIds.size +
 // 引用的本地资源必须存在
 for (const m of html.matchAll(/(?:src|href)="(?!https?:)([^"]+)"/g)) {
   const p = m[1];
+  if (/^(data:|#)/.test(p)) continue;   // data URI 与锚点不算本地文件
   if (!fs.existsSync(p)) { console.log("✘ 引用的本地文件不存在: " + p); ok = false; }
   else console.log("✔ 资源就位: " + p);
 }
